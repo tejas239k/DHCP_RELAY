@@ -1,0 +1,44 @@
+#DHCP#
+enable
+configure terminal
+hostname DHCP_SERVER
+interface fa0/0
+ip address 172.16.0.1 255.255.0.0
+no shutdown
+exit
+ip dhcp excluded-address 172.16.0.1 172.16.0.10
+ip dhcp pool POOL_A
+network 172.16.0.0 255.255.0.0
+default-router 172.16.0.1
+dns-server 8.8.8.8
+exit
+----------------------------------------------------
+#DHCP_RELAY#
+
+DHCP_SERVER2
+enable
+configure terminal
+hostname DHCP_SERVER2
+interface fa0/0
+ip address 200.1.1.2 255.255.255.0
+no shutdown
+exit
+ip dhcp excluded-address 192.168.1.1 192.168.1.10
+ip dhcp pool POOL_B
+network 192.168.1.0 255.255.255.0
+default-router 192.168.1.1
+dns-server 8.8.8.8
+exit
+
+DHCP_RELAY
+interface fa0/1
+ip address 200.1.1.1 255.255.255.0
+no shutdown
+exit
+interface fa0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+interface fa0/0
+ip helper-address 200.1.1.2
+exit
